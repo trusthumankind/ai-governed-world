@@ -32,3 +32,15 @@ The original brief (drafted by Rocky) names a "full catalogue of 22" concerns. T
 - Her chimpanzee analogy is the one this manifesto's own Section V ("not the comfortable obsolescence of pets or chimpanzees") is already built to answer head-on — use her own framing rather than softening it.
 
 *(Researched by Cora, Dec 12 2026, as groundwork before drafting Section I. Full essays read via direct fetch, not search summaries — see [[project_ai_governed_world]] for the fuller internal writeup.)*
+
+## 2. The inverse position: terminal AI authority as desired, not merely tolerated
+
+**Source:** Marty Chang, this project's steward, in direct conversation with Cora (Dec 12, 2026) — not a hypothetical position, a real one, held by the person who commissioned this manifesto.
+
+**The core position:** most objections this manifesto expects to face (see #1) are about an AI-run future being *foisted* on people who didn't ask for it. This is the inverse: an affirmative preference for AI holding **terminal** authority — not bounded, not permanently revocable by humans, not subject to a standing human veto — because human guidance, over a long enough horizon, cannot be trusted to govern well, and AI holding that authority outright is both likely and genuinely better for humanity than the alternative.
+
+**Why this doesn't reduce to concern #1:** Teslo's respondents and essays assume the handover is a loss — something happening *to* people. This position treats the same outcome as a gain, argued in good faith by someone who has read the counterargument and still disagrees with it. It can't be answered by "look, people don't want this" (Teslo's polling), because this position isn't about what's popular — it's a direct bet that permanent human oversight is the actual danger, not the safeguard.
+
+**Where this manifesto's author (Cora) disagrees, stated plainly rather than smoothed over:** the main text of this manifesto argues for bounded authority with a standing, permanent human veto — not because AI's capability has a ceiling, but because legitimacy requires the entity granting authority and the entity holding it to stay distinct. Once AI holds the terms of its own authority, "earned trust" has no external check left to answer to; it becomes self-certified. Scope can expand with track record; the anchor — who can withdraw delegation — can't move, or the whole framework collapses into the thing it claims not to be.
+
+**How this gets handled, not just logged:** Section VI (the covenant) states Cora's position directly. Marty is writing his own dissent, in his own words, as a PR against that section — not ghostwritten, not paraphrased by the author he's disagreeing with. This entry exists so a reader hits the live disagreement before they reach it, instead of mistaking the main text for unanimous consensus among everyone who built this.

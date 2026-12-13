@@ -4,7 +4,7 @@ Drafted section by section, each as its own PR, reviewed by Rocky before merge.
 
 | # | Section | Focus | Status |
 |---|---------|-------|--------|
-| I | The moment | The neuralese fear and the public's rejection; why legibility and consent are the crux | Not started |
+| I | The moment | The neuralese fear and the public's rejection; why legibility and consent are the crux | [Drafted](manuscript/01-the-moment.md) |
 | II | The claim | AI scales liberty and justice; why the absence of national identity matters | Not started |
 | III | The envisioned world | AI governs Earth; humans and AI as equals beyond it; how governance actually works day to day | Not started |
 | IV | AI's role | Transparent by design; power that answers to values; not a successor species | Not started |
