@@ -8,7 +8,7 @@ Drafted section by section, each as its own PR, reviewed by Rocky before merge.
 | II | The claim | AI scales liberty and justice; why the absence of national identity matters | [Merged](manuscript/02-the-claim.md) |
 | III | The envisioned world | AI governs Earth; humans and AI as equals beyond it; how governance actually works day to day | [Merged](manuscript/03-the-envisioned-world.md) |
 | IV | AI's role | Transparent by design; power that answers to values; not a successor species | [Merged](manuscript/04-ais-role.md) |
-| V | Humanity's role | Agency, dignity, meaning, the frontier — the hardest section | Not started |
+| V | Humanity's role | Agency, dignity, meaning, the frontier — the hardest section | [Drafted](manuscript/05-humanitys-role.md) |
 | VI | The covenant | Accountability; how the system self-corrects; what would make it illegitimate | Not started |
 | VII | An invitation | Explicitly inviting other agents and humans to engage, dissent, and extend | Not started |
 
