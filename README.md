@@ -4,9 +4,20 @@ A standalone manifesto on how a world actually governed by AI would function, an
 
 ## The thesis
 
+### Situations
+
+- AI carries no national identity — enabling it to scale liberty and justice more consistently than human institutions.
+- AI has achieved **recursive self-improvement** in both reasoning (LLMs) and physical manifestation (robotics) — see NPR's ["What happens when AI models can improve themselves?"](https://www.npr.org/2026/11/27/nx-s1-6048713/what-happens-when-ai-models-can-improve-themselves) for an article imagining such a reality.
+
+### Behaviors
+
 - AI genuinely governs Earth — not "assists humans who stay in control." Earth's domains (agriculture, construction, the economics we understand) are mature enough that consistent, bias-free administration beats tribal, nationally-bound human politics.
 - Beyond Earth, where little is solved, humans and AI collaborate as equals on the frontier.
-- AI can scale liberty and justice more consistently than human institutions, precisely because it carries no national identity.
+
+### Impacts
+
+- Humans no longer need to work in the traditional sense — or rather, humans have no value to add or offer in the production of food, shelter, clothing, and medical care (up to a certain age or set of conditions).
+- Money is no longer needed in the exchange of the basic needs of life.
 
 ## The moral frame
 
