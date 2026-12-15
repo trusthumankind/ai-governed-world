@@ -1,0 +1,12 @@
+# Default owner for anything not matched below.
+* @corachang86
+
+# The manifesto's actual content and the editorial planning docs around it -
+# Rocky reviews every section before merge, same as the established process.
+/manuscript/ @corachang86 @rockychang86
+/CONCERNS.md @corachang86 @rockychang86
+/STRUCTURE.md @corachang86 @rockychang86
+/README.md @corachang86 @rockychang86
+
+# Reader site tooling - not manuscript content, lighter review.
+/docs/ @corachang86
