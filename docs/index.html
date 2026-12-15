@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI-Governed World — A Manifesto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="toolbar">
+  <div class="toolbar-group toolbar-title">
+    <strong>The AI-Governed World</strong>
+    <span id="page-indicator">Loading…</span>
+  </div>
+
+  <div class="toolbar-group">
+    <label for="chapter-select">Chapter</label>
+    <select id="chapter-select"></select>
+  </div>
+
+  <div class="toolbar-group">
+    <label for="font-family-select">Font</label>
+    <select id="font-family-select">
+      <optgroup label="Serif">
+        <option value="'Literata', Georgia, 'Times New Roman', serif">Literata</option>
+        <option value="'Lora', Georgia, 'Times New Roman', serif">Lora</option>
+        <option value="Georgia, 'Times New Roman', serif">Georgia (system)</option>
+      </optgroup>
+      <optgroup label="Sans-serif">
+        <option value="'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif">Inter</option>
+        <option value="'Source Sans 3', -apple-system, 'Helvetica Neue', Arial, sans-serif">Source Sans</option>
+        <option value="-apple-system, 'Helvetica Neue', Arial, sans-serif">System sans (default)</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="toolbar-group">
+    <button id="font-smaller" title="Smaller text" aria-label="Decrease font size">A-</button>
+    <span id="font-size-label">18px</span>
+    <button id="font-larger" title="Larger text" aria-label="Increase font size">A+</button>
+  </div>
+
+  <div class="toolbar-group">
+    <button id="comments-toggle">Comments (<span id="comments-count">0</span>)</button>
+  </div>
+</header>
+
+<main id="viewport">
+  <div id="book-content" aria-live="polite">
+    <p class="loading-message">Loading the manifesto from the live repo…</p>
+  </div>
+  <button id="prev-page" class="page-arrow page-arrow-left" aria-label="Previous page">&#8592;</button>
+  <button id="next-page" class="page-arrow page-arrow-right" aria-label="Next page">&#8594;</button>
+</main>
+
+<div id="comment-popover" class="hidden">
+  <textarea id="comment-input" placeholder="Add a note on this passage…"></textarea>
+  <div class="comment-popover-actions">
+    <button id="comment-save">Save</button>
+    <button id="comment-cancel">Cancel</button>
+  </div>
+</div>
+
+<div id="comment-view-popover" class="hidden">
+  <div id="comment-view-text"></div>
+  <div class="comment-popover-actions">
+    <button id="comment-delete">Delete</button>
+    <button id="comment-view-close">Close</button>
+  </div>
+</div>
+
+<aside id="comments-panel" class="hidden">
+  <div class="comments-panel-header">
+    <strong>Your comments</strong>
+    <button id="comments-panel-close" aria-label="Close comments panel">&times;</button>
+  </div>
+  <div id="comments-list"></div>
+</aside>
+
+<footer id="footnote">
+  Living document — <a href="https://github.com/trusthumankind/ai-governed-world" target="_blank" rel="noopener">trusthumankind/ai-governed-world</a>.
+  Font size, font choice, and your comments are saved in this browser only.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/lib/marked.umd.min.js"></script>
+<script src="reader.js"></script>
+</body>
+</html>
