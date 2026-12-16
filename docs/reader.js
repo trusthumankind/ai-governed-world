@@ -72,7 +72,15 @@ function populateChapterSelect() {
   ).join('');
 }
 
+function updateChromeHeight() {
+  const toolbar = document.getElementById('toolbar');
+  const footnote = document.getElementById('footnote');
+  const total = toolbar.getBoundingClientRect().height + footnote.getBoundingClientRect().height;
+  document.documentElement.style.setProperty('--chrome-height', `${total}px`);
+}
+
 function computeLayout() {
+  updateChromeHeight();
   const prevTransform = bookContent.style.transform;
   bookContent.style.transform = 'translateX(0px)';
 

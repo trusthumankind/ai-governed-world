@@ -48,15 +48,23 @@ html, body {
 
 #viewport {
   position: relative;
-  height: calc(100vh - 92px);
+  box-sizing: border-box;
+  height: calc(100vh - var(--chrome-height, 92px));
   width: 100vw;
   overflow: hidden;
   background: var(--paper);
+  /* Vertical breathing room lives here, not on .chapter: a box's padding-top/
+     padding-bottom only render on its first/last fragment in a multicol flow,
+     so a chapter that spans several pages gets no top gap on its continuation
+     pages. Reserving the space on #viewport instead applies it to every
+     column uniformly, regardless of where a chapter happens to break. */
+  padding: 4rem 0;
 }
 
 #book-content {
   height: 100%;
   column-gap: 0;
+  column-fill: auto;
   font-family: var(--reader-font-family);
   font-size: var(--reader-font-size);
   line-height: 1.65;
@@ -65,13 +73,12 @@ html, body {
   will-change: transform;
 }
 
-/* Padding lives on each chapter, not on #book-content: padding on the multicol
-   container itself only insets the outer edges of the whole column run (not
-   each column), which silently narrows every rendered column below the
-   column-width used for the page-turn math and leaks the next column into view. */
+/* Horizontal padding lives on each chapter (every column still carries its own
+   .chapter box, so this applies uniformly) - padding on #book-content itself
+   would only inset the outer edges of the whole column run, not each column. */
 #book-content .chapter {
   box-sizing: border-box;
-  padding: 3.5rem 6vw;
+  padding: 0 6vw;
   break-inside: avoid-column;
 }
 #book-content .chapter:not(:first-of-type) { break-before: column; }
