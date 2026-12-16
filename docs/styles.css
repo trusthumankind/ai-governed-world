@@ -116,16 +116,36 @@ mark.comment-mark:hover { background: #ecc784; }
   transform: translateY(-50%);
   background: rgba(255,255,255,0.0);
   border: none;
-  font-size: 2rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
   color: #8a8578;
   cursor: pointer;
-  padding: 0.5rem 0.75rem;
   z-index: 10;
 }
 .page-arrow:hover { color: var(--accent); }
-.page-arrow-left { left: 0.25rem; }
-.page-arrow-right { right: 0.25rem; }
+.page-arrow-left { left: 0.25rem; justify-content: flex-start; }
+.page-arrow-right { right: 0.25rem; justify-content: flex-end; }
 .page-arrow:disabled { opacity: 0.2; cursor: default; }
+
+/* Hand-drawn chevron (just the two points, no shaft/tail) instead of a font
+   glyph - precise, even stroke weight regardless of the system font, which a
+   Unicode arrow character can't guarantee. Classic border-corner-rotated
+   technique: only the right+bottom borders are visible, so rotating the box
+   45deg points that corner left or right. */
+.page-arrow::before {
+  content: '';
+  display: block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-style: solid;
+  border-color: currentColor;
+  border-width: 0 2px 2px 0;
+}
+.page-arrow-left::before { margin-left: 0.9rem; transform: rotate(135deg); }
+.page-arrow-right::before { margin-right: 0.9rem; transform: rotate(-45deg); }
 
 /* Masks text sliding past the edge during a page turn so it dissolves into the
    page background before it reaches the arrows, instead of visibly passing
