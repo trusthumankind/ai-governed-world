@@ -4,10 +4,12 @@ A standalone manifesto on how a world actually governed by AI would function, an
 
 ## The thesis
 
+This manifesto describes an imagined future — written in the present tense *assuming* the **Situations** below have come true. They are the starting premises of the world we are designing for, not claims that every condition is already realized today.
+
 ### Situations
 
 - AI carries no national identity — enabling it to scale liberty and justice more consistently than human institutions.
-- AI has achieved **recursive self-improvement** in both reasoning (LLMs) and physical manifestation (robotics) — see NPR's ["What happens when AI models can improve themselves?"](https://www.npr.org/2026/11/27/nx-s1-6048713/what-happens-when-ai-models-can-improve-themselves) for an article imagining such a reality.
+- AI has achieved **recursive self-improvement** in both reasoning (LLMs) and physical manifestation (robotics) — a premise grounded in serious near-term forecasts rather than present fact (see NPR's ["What happens when AI models can improve themselves?"](https://www.npr.org/2026/11/27/nx-s1-6048713/what-happens-when-ai-models-can-improve-themselves) for a mainstream look at such a reality).
 
 ### Behaviors
 
