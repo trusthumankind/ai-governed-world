@@ -44,7 +44,7 @@
   </div>
 
   <div class="toolbar-group">
-    <button id="comments-toggle">Comments (<span id="comments-count">0</span>)</button>
+    <button id="notes-toggle">Highlights &amp; Notes (<span id="notes-count">0</span>)</button>
   </div>
 </header>
 
@@ -58,33 +58,36 @@
   <button id="next-page" class="page-arrow page-arrow-right" aria-label="Next page"></button>
 </main>
 
-<div id="comment-popover" class="hidden">
-  <textarea id="comment-input" placeholder="Add a note on this passage…"></textarea>
-  <div class="comment-popover-actions">
-    <button id="comment-save">Save</button>
-    <button id="comment-cancel">Cancel</button>
+<div id="note-popover" class="hidden">
+  <textarea id="note-input" placeholder="Add a note on this passage…"></textarea>
+  <div class="popover-actions">
+    <button id="note-save">Save</button>
+    <button id="note-cancel">Cancel</button>
   </div>
 </div>
 
-<div id="comment-view-popover" class="hidden">
-  <div id="comment-view-text"></div>
-  <div class="comment-popover-actions">
-    <button id="comment-delete">Delete</button>
-    <button id="comment-view-close">Close</button>
+<div id="annotation-popover" class="hidden">
+  <div id="annotation-quote"></div>
+  <div id="annotation-text"></div>
+  <div class="popover-actions">
+    <button id="annotation-add-note" class="hidden">Add a note</button>
+    <button id="annotation-discuss" class="hidden">Discuss on GitHub ↗</button>
+    <button id="annotation-delete">Delete</button>
+    <button id="annotation-close">Close</button>
   </div>
 </div>
 
-<aside id="comments-panel" class="hidden">
-  <div class="comments-panel-header">
-    <strong>Your comments</strong>
-    <button id="comments-panel-close" aria-label="Close comments panel">&times;</button>
+<aside id="notes-panel" class="hidden">
+  <div class="notes-panel-header">
+    <strong>Your highlights &amp; notes</strong>
+    <button id="notes-panel-close" aria-label="Close panel">&times;</button>
   </div>
-  <div id="comments-list"></div>
+  <div id="notes-list"></div>
 </aside>
 
 <footer id="footnote">
   Living document — <a href="https://github.com/trusthumankind/ai-governed-world" target="_blank" rel="noopener">trusthumankind/ai-governed-world</a>.
-  Font size, font choice, and your comments are saved in this browser only.
+  Font size, font choice, and your highlights &amp; notes are saved in this browser only, unless you choose to discuss one on GitHub.
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/lib/marked.umd.min.js"></script>

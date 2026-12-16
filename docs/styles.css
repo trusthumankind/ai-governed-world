@@ -102,13 +102,15 @@ html, body {
 
 .loading-message, .error-message { font-style: italic; opacity: 0.7; }
 
-mark.comment-mark {
-  background: #f3d9a4;
+mark.note-mark, mark.highlight-mark {
   color: inherit;
   cursor: pointer;
   border-radius: 2px;
 }
-mark.comment-mark:hover { background: #ecc784; }
+mark.note-mark { background: #f3d9a4; }
+mark.note-mark:hover { background: #ecc784; }
+mark.highlight-mark { background: #cfe3f2; }
+mark.highlight-mark:hover { background: #b7d4ea; }
 
 .page-arrow {
   position: absolute;
@@ -179,20 +181,28 @@ mark.comment-mark:hover { background: #ecc784; }
 }
 #footnote a { color: #c9a06a; }
 
-#add-comment-btn {
+#selection-toolbar {
   position: absolute;
   z-index: 30;
+  display: flex;
+  gap: 0.3rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  border-radius: 4px;
+  overflow: hidden;
+}
+#selection-toolbar button {
   background: var(--accent);
   color: #fff;
   border: none;
-  border-radius: 4px;
   padding: 0.35rem 0.6rem;
   font-size: 0.8rem;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
 }
+#selection-toolbar button:hover { background: #713c21; }
+#selection-toolbar #add-highlight-btn { background: #4a7795; }
+#selection-toolbar #add-highlight-btn:hover { background: #3c6278; }
 
-#comment-popover, #comment-view-popover {
+#note-popover, #annotation-popover {
   position: absolute;
   z-index: 40;
   background: #fff;
@@ -204,20 +214,21 @@ mark.comment-mark:hover { background: #ecc784; }
 }
 .hidden { display: none !important; }
 
-#comment-input {
+#note-input {
   width: 100%;
   min-height: 70px;
   font-family: inherit;
   font-size: 0.9rem;
   resize: vertical;
 }
-.comment-popover-actions {
+.popover-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.4rem;
   margin-top: 0.4rem;
 }
-.comment-popover-actions button {
+.popover-actions button {
   padding: 0.3rem 0.7rem;
   border-radius: 4px;
   border: 1px solid #c9c4b6;
@@ -225,16 +236,23 @@ mark.comment-mark:hover { background: #ecc784; }
   cursor: pointer;
   font-size: 0.8rem;
 }
-#comment-save { background: var(--accent); color: #fff; border-color: var(--accent); }
+#note-save { background: var(--accent); color: #fff; border-color: var(--accent); }
+#annotation-discuss { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-#comment-view-text {
+#annotation-quote {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #5a5a52;
+  margin-bottom: 0.4rem;
+}
+#annotation-text {
   font-size: 0.9rem;
   white-space: pre-wrap;
   max-height: 200px;
   overflow-y: auto;
 }
 
-#comments-panel {
+#notes-panel {
   position: fixed;
   top: 0;
   right: 0;
@@ -247,32 +265,33 @@ mark.comment-mark:hover { background: #ecc784; }
   display: flex;
   flex-direction: column;
 }
-.comments-panel-header {
+.notes-panel-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid #e6e2d6;
 }
-.comments-panel-header button {
+.notes-panel-header button {
   background: none;
   border: none;
   font-size: 1.3rem;
   cursor: pointer;
   line-height: 1;
 }
-#comments-list { overflow-y: auto; padding: 0.5rem 1rem; }
-.comment-item {
+#notes-list { overflow-y: auto; padding: 0.5rem 1rem; }
+.note-item {
   padding: 0.6rem 0;
   border-bottom: 1px solid #efece2;
   font-size: 0.85rem;
   cursor: pointer;
 }
-.comment-item:hover { background: #faf8f3; }
-.comment-item .comment-chapter { font-weight: 600; font-size: 0.75rem; color: var(--accent); }
-.comment-item .comment-quote { font-style: italic; color: #5a5a52; margin: 0.2rem 0; }
-.comment-item .comment-text { color: var(--ink); }
-.comment-item .comment-orphaned { color: #a33; font-size: 0.75rem; }
+.note-item:hover { background: #faf8f3; }
+.note-item .note-chapter { font-weight: 600; font-size: 0.75rem; color: var(--accent); }
+.note-item .note-quote { font-style: italic; color: #5a5a52; margin: 0.2rem 0; }
+.note-item .note-text { color: var(--ink); }
+.note-item .note-filed { color: #4a7795; font-size: 0.75rem; }
+.note-item .note-orphaned { color: #a33; font-size: 0.75rem; }
 
 @media (max-width: 640px) {
   #toolbar { font-size: 0.75rem; gap: 0.6rem; }

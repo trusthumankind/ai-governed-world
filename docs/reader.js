@@ -11,7 +11,9 @@ const CHAPTERS = [
 
 const FONT_SIZE_KEY = 'agw-reader-font-size';
 const FONT_FAMILY_KEY = 'agw-reader-font-family';
-const COMMENTS_KEY = 'agw-reader-comments';
+const NOTES_KEY = 'agw-reader-notes';
+const LEGACY_COMMENTS_KEY = 'agw-reader-comments';
+const GITHUB_REPO = 'trusthumankind/ai-governed-world';
 const MIN_FONT = 14;
 const MAX_FONT = 28;
 
@@ -23,26 +25,42 @@ const fontFamilySelect = document.getElementById('font-family-select');
 const fontSizeLabel = document.getElementById('font-size-label');
 const prevBtn = document.getElementById('prev-page');
 const nextBtn = document.getElementById('next-page');
-const commentsToggleBtn = document.getElementById('comments-toggle');
-const commentsCountEl = document.getElementById('comments-count');
-const commentsPanel = document.getElementById('comments-panel');
-const commentsList = document.getElementById('comments-list');
+const notesToggleBtn = document.getElementById('notes-toggle');
+const notesCountEl = document.getElementById('notes-count');
+const notesPanel = document.getElementById('notes-panel');
+const notesList = document.getElementById('notes-list');
 
 let currentPage = 0;
 let totalPages = 1;
 let chapterPageMap = [];
 let pendingSelection = null;
+let pendingUpgradeId = null;
 
-function loadComments() {
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function loadNotes() {
   try {
-    return JSON.parse(localStorage.getItem(COMMENTS_KEY) || '[]');
+    const raw = localStorage.getItem(NOTES_KEY);
+    if (raw) return JSON.parse(raw);
+    const legacy = localStorage.getItem(LEGACY_COMMENTS_KEY);
+    if (!legacy) return [];
+    // Migrate pre-Dec-16 data (plain "comments", no type field) so nothing
+    // already saved in someone's browser quietly disappears on this rename.
+    const migrated = JSON.parse(legacy).map((c) => ({ type: 'note', githubIssueFiled: false, ...c }));
+    localStorage.setItem(NOTES_KEY, JSON.stringify(migrated));
+    localStorage.removeItem(LEGACY_COMMENTS_KEY);
+    return migrated;
   } catch {
     return [];
   }
 }
 
-function saveComments(comments) {
-  localStorage.setItem(COMMENTS_KEY, JSON.stringify(comments));
+function saveNotes(notes) {
+  localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
 }
 
 async function fetchChapter(ch) {
@@ -61,9 +79,9 @@ async function buildBook() {
     return;
   }
   populateChapterSelect();
-  applyHighlightsForAllComments();
+  applyHighlightsForAllNotes();
   computeLayout();
-  renderCommentsPanel();
+  renderNotesPanel();
 }
 
 function populateChapterSelect() {
@@ -169,8 +187,12 @@ function restorePreferences() {
   }
 }
 
-// --- Comments: anchor by quote + surrounding context, not DOM ranges, so
-// highlights survive re-pagination on resize/font changes. ---
+// --- Highlights & notes: anchor by quote + surrounding context, not DOM
+// ranges, so they survive re-pagination on resize/font changes. A highlight
+// has no text (Kindle's plain highlight); a note is a highlight plus an
+// annotation. Both are local-only by default; a note can optionally be
+// pushed to GitHub as a pre-filled issue (opened on github.com, under the
+// reader's own login - never a credential or API call this site holds). ---
 
 function getSelectionContext(range) {
   const chapterEl = range.commonAncestorContainer.nodeType === 1
@@ -194,72 +216,102 @@ function getSelectionContext(range) {
 }
 
 document.addEventListener('mouseup', (e) => {
-  if (e.target.closest('#add-comment-btn, #comment-popover, #comment-view-popover, #comments-panel')) return;
+  if (e.target.closest('#selection-toolbar, #note-popover, #annotation-popover, #notes-panel')) return;
   const selection = window.getSelection();
   if (!selection || selection.isCollapsed || !bookContent.contains(selection.anchorNode)) {
-    removeAddCommentButton();
+    removeSelectionToolbar();
     return;
   }
   const range = selection.getRangeAt(0);
   const context = getSelectionContext(range);
   if (!context) return;
-  showAddCommentButton(range, context);
+  showSelectionToolbar(range, context);
 });
 
-function removeAddCommentButton() {
-  document.getElementById('add-comment-btn')?.remove();
+function removeSelectionToolbar() {
+  document.getElementById('selection-toolbar')?.remove();
 }
 
-function showAddCommentButton(range, context) {
-  removeAddCommentButton();
+function showSelectionToolbar(range, context) {
+  removeSelectionToolbar();
   const rect = range.getBoundingClientRect();
-  const btn = document.createElement('button');
-  btn.id = 'add-comment-btn';
-  btn.textContent = '+ Comment';
-  btn.style.left = `${rect.right + window.scrollX}px`;
-  btn.style.top = `${rect.top + window.scrollY - 36}px`;
-  btn.addEventListener('click', () => {
-    pendingSelection = context;
-    openCommentPopover(rect);
-    removeAddCommentButton();
+  const toolbar = document.createElement('div');
+  toolbar.id = 'selection-toolbar';
+  toolbar.style.left = `${rect.right + window.scrollX}px`;
+  toolbar.style.top = `${rect.top + window.scrollY - 40}px`;
+  toolbar.innerHTML = `
+    <button id="add-highlight-btn" type="button">Highlight</button>
+    <button id="add-note-btn" type="button">+ Note</button>
+  `;
+  document.body.appendChild(toolbar);
+
+  document.getElementById('add-highlight-btn').addEventListener('click', () => {
+    createAnnotation(context, 'highlight', '');
+    removeSelectionToolbar();
   });
-  document.body.appendChild(btn);
+  document.getElementById('add-note-btn').addEventListener('click', () => {
+    pendingSelection = context;
+    pendingUpgradeId = null;
+    openNotePopover(rect);
+    removeSelectionToolbar();
+  });
 }
 
-const commentPopover = document.getElementById('comment-popover');
-const commentInput = document.getElementById('comment-input');
-
-function openCommentPopover(rect) {
-  commentInput.value = '';
-  commentPopover.style.left = `${Math.min(rect.left + window.scrollX, window.innerWidth - 340)}px`;
-  commentPopover.style.top = `${rect.bottom + window.scrollY + 8}px`;
-  commentPopover.classList.remove('hidden');
-  commentInput.focus();
-}
-
-document.getElementById('comment-cancel').addEventListener('click', () => {
-  commentPopover.classList.add('hidden');
-  pendingSelection = null;
-});
-
-document.getElementById('comment-save').addEventListener('click', () => {
-  if (!pendingSelection || !commentInput.value.trim()) return;
-  const comments = loadComments();
-  comments.push({
-    id: `c${Date.now()}`,
-    ...pendingSelection,
-    text: commentInput.value.trim(),
+function createAnnotation(context, type, text) {
+  const notes = loadNotes();
+  notes.push({
+    id: `n${Date.now()}`,
+    ...context,
+    type,
+    text,
+    githubIssueFiled: false,
     createdAt: new Date().toISOString(),
   });
-  saveComments(comments);
-  commentPopover.classList.add('hidden');
+  saveNotes(notes);
+  applyHighlightsForAllNotes();
+  renderNotesPanel();
+}
+
+const notePopover = document.getElementById('note-popover');
+const noteInput = document.getElementById('note-input');
+
+function openNotePopover(rect) {
+  noteInput.value = '';
+  notePopover.style.left = `${Math.min(rect.left + window.scrollX, window.innerWidth - 340)}px`;
+  notePopover.style.top = `${rect.bottom + window.scrollY + 8}px`;
+  notePopover.classList.remove('hidden');
+  noteInput.focus();
+}
+
+document.getElementById('note-cancel').addEventListener('click', () => {
+  notePopover.classList.add('hidden');
   pendingSelection = null;
-  applyHighlightsForAllComments();
-  renderCommentsPanel();
+  pendingUpgradeId = null;
+});
+
+document.getElementById('note-save').addEventListener('click', () => {
+  const text = noteInput.value.trim();
+  if (!text) return;
+  if (pendingUpgradeId) {
+    const notes = loadNotes();
+    const idx = notes.findIndex((n) => n.id === pendingUpgradeId);
+    if (idx !== -1) {
+      notes[idx].type = 'note';
+      notes[idx].text = text;
+      saveNotes(notes);
+    }
+    pendingUpgradeId = null;
+    applyHighlightsForAllNotes();
+    renderNotesPanel();
+  } else if (pendingSelection) {
+    createAnnotation(pendingSelection, 'note', text);
+    pendingSelection = null;
+  }
+  notePopover.classList.add('hidden');
 });
 
 function clearExistingHighlights() {
-  bookContent.querySelectorAll('mark.comment-mark').forEach((mark) => {
+  bookContent.querySelectorAll('mark.note-mark, mark.highlight-mark').forEach((mark) => {
     const parent = mark.parentNode;
     while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
     parent.removeChild(mark);
@@ -267,8 +319,8 @@ function clearExistingHighlights() {
   });
 }
 
-function highlightComment(comment) {
-  const chapterEl = bookContent.querySelector(`.chapter[data-chapter-id="${comment.chapterId}"]`);
+function highlightNote(note) {
+  const chapterEl = bookContent.querySelector(`.chapter[data-chapter-id="${note.chapterId}"]`);
   if (!chapterEl) return false;
 
   const walker = document.createTreeWalker(chapterEl, NodeFilter.SHOW_TEXT);
@@ -280,11 +332,11 @@ function highlightComment(comment) {
     fullText += node.textContent;
   }
 
-  const anchored = comment.prefix + comment.quote;
+  const anchored = note.prefix + note.quote;
   let startIndex = fullText.indexOf(anchored);
-  startIndex = startIndex === -1 ? fullText.indexOf(comment.quote) : startIndex + comment.prefix.length;
+  startIndex = startIndex === -1 ? fullText.indexOf(note.quote) : startIndex + note.prefix.length;
   if (startIndex === -1) return false;
-  const endIndex = startIndex + comment.quote.length;
+  const endIndex = startIndex + note.quote.length;
 
   const startEntry = nodes.find((n) => startIndex >= n.start && startIndex < n.end);
   const endEntry = nodes.find((n) => endIndex > n.start && endIndex <= n.end);
@@ -295,8 +347,8 @@ function highlightComment(comment) {
   range.setEnd(endEntry.node, endIndex - endEntry.start);
 
   const mark = document.createElement('mark');
-  mark.className = 'comment-mark';
-  mark.dataset.commentId = comment.id;
+  mark.className = note.type === 'note' ? 'note-mark' : 'highlight-mark';
+  mark.dataset.noteId = note.id;
   try {
     range.surroundContents(mark);
     return true;
@@ -305,77 +357,140 @@ function highlightComment(comment) {
   }
 }
 
-function applyHighlightsForAllComments() {
+function applyHighlightsForAllNotes() {
   clearExistingHighlights();
-  const comments = loadComments();
+  const notes = loadNotes();
   const anchoredIds = new Set();
-  comments.forEach((c) => {
-    if (highlightComment(c)) anchoredIds.add(c.id);
+  notes.forEach((n) => {
+    if (highlightNote(n)) anchoredIds.add(n.id);
   });
-  commentsCountEl.textContent = String(comments.length);
-  window.__agwOrphanedComments = comments.filter((c) => !anchoredIds.has(c.id)).map((c) => c.id);
+  notesCountEl.textContent = String(notes.length);
+  window.__agwOrphanedNotes = notes.filter((n) => !anchoredIds.has(n.id)).map((n) => n.id);
 }
 
-const commentViewPopover = document.getElementById('comment-view-popover');
-const commentViewText = document.getElementById('comment-view-text');
-let activeCommentId = null;
+function buildGithubIssueUrl(note) {
+  const chapter = CHAPTERS.find((c) => c.id === note.chapterId);
+  const chapterTitle = chapter ? chapter.title : note.chapterId;
+  const quoteSnippet = note.quote.length > 80 ? `${note.quote.slice(0, 80)}…` : note.quote;
+  const title = `Reader note on ${chapterTitle}: "${quoteSnippet}"`;
+  const body = [
+    `**Chapter:** ${chapterTitle}`,
+    '',
+    '**Passage:**',
+    `> ${note.quote}`,
+    '',
+    '**Note:**',
+    note.text,
+    '',
+    '---',
+    '_Filed from the [reader](https://trusthumankind.github.io/ai-governed-world/)._',
+  ].join('\n');
+  const params = new URLSearchParams({ title, body, labels: 'reader-discussion' });
+  return `https://github.com/${GITHUB_REPO}/issues/new?${params.toString()}`;
+}
+
+const annotationPopover = document.getElementById('annotation-popover');
+const annotationQuoteEl = document.getElementById('annotation-quote');
+const annotationTextEl = document.getElementById('annotation-text');
+const annotationAddNoteBtn = document.getElementById('annotation-add-note');
+const annotationDiscussBtn = document.getElementById('annotation-discuss');
+let activeNoteId = null;
 
 bookContent.addEventListener('click', (e) => {
-  const mark = e.target.closest('mark.comment-mark');
+  const mark = e.target.closest('mark.note-mark, mark.highlight-mark');
   if (!mark) return;
-  const comment = loadComments().find((c) => c.id === mark.dataset.commentId);
-  if (!comment) return;
-  activeCommentId = comment.id;
+  const note = loadNotes().find((n) => n.id === mark.dataset.noteId);
+  if (!note) return;
+  activeNoteId = note.id;
+
+  annotationQuoteEl.textContent = `"${note.quote}"`;
+  if (note.type === 'note') {
+    annotationTextEl.textContent = note.text;
+    annotationTextEl.classList.remove('hidden');
+    annotationAddNoteBtn.classList.add('hidden');
+    annotationDiscussBtn.classList.remove('hidden');
+    annotationDiscussBtn.textContent = note.githubIssueFiled ? 'Filed on GitHub ↗' : 'Discuss on GitHub ↗';
+  } else {
+    annotationTextEl.classList.add('hidden');
+    annotationAddNoteBtn.classList.remove('hidden');
+    annotationDiscussBtn.classList.add('hidden');
+  }
+
   const rect = mark.getBoundingClientRect();
-  commentViewText.textContent = comment.text;
-  commentViewPopover.style.left = `${Math.min(rect.left + window.scrollX, window.innerWidth - 340)}px`;
-  commentViewPopover.style.top = `${rect.bottom + window.scrollY + 8}px`;
-  commentViewPopover.classList.remove('hidden');
+  annotationPopover.style.left = `${Math.min(rect.left + window.scrollX, window.innerWidth - 340)}px`;
+  annotationPopover.style.top = `${rect.bottom + window.scrollY + 8}px`;
+  annotationPopover.classList.remove('hidden');
 });
 
-document.getElementById('comment-view-close').addEventListener('click', () => {
-  commentViewPopover.classList.add('hidden');
-  activeCommentId = null;
+document.getElementById('annotation-close').addEventListener('click', () => {
+  annotationPopover.classList.add('hidden');
+  activeNoteId = null;
 });
 
-document.getElementById('comment-delete').addEventListener('click', () => {
-  if (!activeCommentId) return;
-  saveComments(loadComments().filter((c) => c.id !== activeCommentId));
-  commentViewPopover.classList.add('hidden');
-  activeCommentId = null;
-  applyHighlightsForAllComments();
-  renderCommentsPanel();
+document.getElementById('annotation-delete').addEventListener('click', () => {
+  if (!activeNoteId) return;
+  saveNotes(loadNotes().filter((n) => n.id !== activeNoteId));
+  annotationPopover.classList.add('hidden');
+  activeNoteId = null;
+  applyHighlightsForAllNotes();
+  renderNotesPanel();
 });
 
-function renderCommentsPanel() {
-  const comments = loadComments();
-  const orphaned = new Set(window.__agwOrphanedComments || []);
-  commentsCountEl.textContent = String(comments.length);
-  commentsList.innerHTML = comments.length
-    ? comments.map((c) => {
-        const chapter = CHAPTERS.find((ch) => ch.id === c.chapterId);
-        return `<div class="comment-item" data-comment-id="${c.id}" data-chapter-id="${c.chapterId}">
-          <div class="comment-chapter">${chapter ? chapter.title : c.chapterId}</div>
-          <div class="comment-quote">"${c.quote.length > 90 ? c.quote.slice(0, 90) + '…' : c.quote}"</div>
-          <div class="comment-text">${c.text}</div>
-          ${orphaned.has(c.id) ? '<div class="comment-orphaned">Passage not found after last edit — comment kept, highlight unavailable.</div>' : ''}
+annotationAddNoteBtn.addEventListener('click', () => {
+  if (!activeNoteId) return;
+  pendingUpgradeId = activeNoteId;
+  pendingSelection = null;
+  const rect = annotationPopover.getBoundingClientRect();
+  annotationPopover.classList.add('hidden');
+  openNotePopover(rect);
+});
+
+annotationDiscussBtn.addEventListener('click', () => {
+  if (!activeNoteId) return;
+  const note = loadNotes().find((n) => n.id === activeNoteId);
+  if (!note) return;
+  window.open(buildGithubIssueUrl(note), '_blank', 'noopener');
+  const notes = loadNotes();
+  const idx = notes.findIndex((n) => n.id === activeNoteId);
+  if (idx !== -1) {
+    notes[idx].githubIssueFiled = true;
+    saveNotes(notes);
+  }
+  annotationDiscussBtn.textContent = 'Filed on GitHub ↗';
+  renderNotesPanel();
+});
+
+function renderNotesPanel() {
+  const notes = loadNotes();
+  const orphaned = new Set(window.__agwOrphanedNotes || []);
+  notesCountEl.textContent = String(notes.length);
+  notesList.innerHTML = notes.length
+    ? notes.map((n) => {
+        const chapter = CHAPTERS.find((ch) => ch.id === n.chapterId);
+        const quoteSnippet = n.quote.length > 90 ? `${n.quote.slice(0, 90)}…` : n.quote;
+        return `<div class="note-item" data-note-id="${n.id}" data-chapter-id="${n.chapterId}">
+          <div class="note-chapter">${escapeHtml(chapter ? chapter.title : n.chapterId)} · ${n.type === 'note' ? 'Note' : 'Highlight'}</div>
+          <div class="note-quote">"${escapeHtml(quoteSnippet)}"</div>
+          ${n.type === 'note' ? `<div class="note-text">${escapeHtml(n.text)}</div>` : ''}
+          ${n.githubIssueFiled ? '<div class="note-filed">Filed on GitHub ↗</div>' : ''}
+          ${orphaned.has(n.id) ? '<div class="note-orphaned">Passage not found after last edit — kept, highlight unavailable.</div>' : ''}
         </div>`;
       }).join('')
-    : '<p class="loading-message">No comments yet. Select any text in the manifesto to add one.</p>';
+    : '<p class="loading-message">No highlights or notes yet. Select any text in the manifesto to add one.</p>';
 }
 
-commentsList.addEventListener('click', (e) => {
-  const item = e.target.closest('.comment-item');
+notesList.addEventListener('click', (e) => {
+  const item = e.target.closest('.note-item');
   if (!item) return;
   goToChapter(item.dataset.chapterId);
 });
 
-commentsToggleBtn.addEventListener('click', () => {
-  commentsPanel.classList.toggle('hidden');
-  if (!commentsPanel.classList.contains('hidden')) renderCommentsPanel();
+notesToggleBtn.addEventListener('click', () => {
+  notesPanel.classList.toggle('hidden');
+  if (!notesPanel.classList.contains('hidden')) renderNotesPanel();
 });
-document.getElementById('comments-panel-close').addEventListener('click', () => {
-  commentsPanel.classList.add('hidden');
+document.getElementById('notes-panel-close').addEventListener('click', () => {
+  notesPanel.classList.add('hidden');
 });
 
 restorePreferences();
