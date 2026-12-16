@@ -1,13 +1,10 @@
 const REPO_RAW_BASE = 'https://raw.githubusercontent.com/trusthumankind/ai-governed-world/main/manuscript/';
+const DISCUSSIONS_URL = 'https://raw.githubusercontent.com/trusthumankind/ai-governed-world/discussions-data/discussions.json';
 
-// Update this list as new sections merge (see STRUCTURE.md).
-const CHAPTERS = [
-  { id: '01', title: 'I. The Moment', file: '01-the-moment.md' },
-  { id: '02', title: 'II. The Claim', file: '02-the-claim.md' },
-  { id: '03', title: 'III. The Envisioned World', file: '03-the-envisioned-world.md' },
-  { id: '04', title: "IV. AI's Role", file: '04-ais-role.md' },
-  { id: '05', title: "V. Humanity's Role", file: '05-humanitys-role.md' },
-];
+// Chapter list lives in chapters.json (shared with the GitHub Action that
+// syncs reader-filed discussions, so both stay in sync off one source of
+// truth) - update it there as new sections merge, see STRUCTURE.md.
+let CHAPTERS = [];
 
 const FONT_SIZE_KEY = 'agw-reader-font-size';
 const FONT_FAMILY_KEY = 'agw-reader-font-family';
@@ -72,6 +69,8 @@ async function fetchChapter(ch) {
 
 async function buildBook() {
   try {
+    const chaptersRes = await fetch('chapters.json', { cache: 'no-cache' });
+    CHAPTERS = await chaptersRes.json();
     const html = (await Promise.all(CHAPTERS.map(fetchChapter))).join('\n');
     bookContent.innerHTML = html;
   } catch (err) {
@@ -82,6 +81,7 @@ async function buildBook() {
   applyHighlightsForAllNotes();
   computeLayout();
   renderNotesPanel();
+  applyDiscussionMarkers();
 }
 
 function populateChapterSelect() {
@@ -319,9 +319,14 @@ function clearExistingHighlights() {
   });
 }
 
-function highlightNote(note) {
-  const chapterEl = bookContent.querySelector(`.chapter[data-chapter-id="${note.chapterId}"]`);
-  if (!chapterEl) return false;
+// Shared by personal highlights/notes and the public discussion markers below -
+// both anchor into the live DOM by quote + prefix rather than a stored Range,
+// so they survive re-pagination. Each caller re-walks the chapter fresh, so
+// sequential wraps (one mark inserted, then the next anchor searched for) see
+// the DOM as it actually is after the previous insertion.
+function findQuoteRange(chapterId, quote, prefix) {
+  const chapterEl = bookContent.querySelector(`.chapter[data-chapter-id="${chapterId}"]`);
+  if (!chapterEl) return null;
 
   const walker = document.createTreeWalker(chapterEl, NodeFilter.SHOW_TEXT);
   const nodes = [];
@@ -332,19 +337,25 @@ function highlightNote(note) {
     fullText += node.textContent;
   }
 
-  const anchored = note.prefix + note.quote;
+  const anchored = (prefix || '') + quote;
   let startIndex = fullText.indexOf(anchored);
-  startIndex = startIndex === -1 ? fullText.indexOf(note.quote) : startIndex + note.prefix.length;
-  if (startIndex === -1) return false;
-  const endIndex = startIndex + note.quote.length;
+  startIndex = startIndex === -1 ? fullText.indexOf(quote) : startIndex + (prefix || '').length;
+  if (startIndex === -1) return null;
+  const endIndex = startIndex + quote.length;
 
   const startEntry = nodes.find((n) => startIndex >= n.start && startIndex < n.end);
   const endEntry = nodes.find((n) => endIndex > n.start && endIndex <= n.end);
-  if (!startEntry || !endEntry || startEntry.node !== endEntry.node) return false;
+  if (!startEntry || !endEntry || startEntry.node !== endEntry.node) return null;
 
   const range = document.createRange();
   range.setStart(startEntry.node, startIndex - startEntry.start);
   range.setEnd(endEntry.node, endIndex - endEntry.start);
+  return range;
+}
+
+function highlightNote(note) {
+  const range = findQuoteRange(note.chapterId, note.quote, note.prefix);
+  if (!range) return false;
 
   const mark = document.createElement('mark');
   mark.className = note.type === 'note' ? 'note-mark' : 'highlight-mark';
@@ -372,12 +383,17 @@ function buildGithubIssueUrl(note) {
   const chapter = CHAPTERS.find((c) => c.id === note.chapterId);
   const chapterTitle = chapter ? chapter.title : note.chapterId;
   const quoteSnippet = note.quote.length > 80 ? `${note.quote.slice(0, 80)}…` : note.quote;
+  // Single-line, whitespace-collapsed: keeps the markdown blockquote valid
+  // (a literal newline would need its own "> " prefix) and gives the sync
+  // Action a reliable, un-ambiguous line to parse back out.
+  const quoteForBody = note.quote.replace(/\s+/g, ' ').trim();
   const title = `Reader note on ${chapterTitle}: "${quoteSnippet}"`;
   const body = [
     `**Chapter:** ${chapterTitle}`,
+    `**Chapter ID:** ${note.chapterId}`,
     '',
     '**Passage:**',
-    `> ${note.quote}`,
+    `> ${quoteForBody}`,
     '',
     '**Note:**',
     note.text,
@@ -387,6 +403,45 @@ function buildGithubIssueUrl(note) {
   ].join('\n');
   const params = new URLSearchParams({ title, body, labels: 'reader-discussion' });
   return `https://github.com/${GITHUB_REPO}/issues/new?${params.toString()}`;
+}
+
+// --- Phase 2: a small public manifest (kept on its own unprotected branch,
+// written by a GitHub Action - see .github/workflows/sync-reader-discussions.yml)
+// lists every reader-discussion issue. Rendered as a subtle marker so any
+// visitor, not just whoever filed it, can see a passage has a live thread. ---
+
+async function fetchDiscussions() {
+  try {
+    const res = await fetch(`${DISCUSSIONS_URL}?v=${Date.now()}`, { cache: 'no-cache' });
+    if (!res.ok) return [];
+    return await res.json();
+  } catch {
+    return [];
+  }
+}
+
+function markDiscussion(entry) {
+  const range = findQuoteRange(entry.chapterId, entry.quote, '');
+  if (!range) return false;
+
+  const span = document.createElement('span');
+  span.className = entry.state === 'open' ? 'discussion-marker discussion-open' : 'discussion-marker discussion-resolved';
+  span.title = entry.state === 'open' ? `Open discussion: ${entry.title}` : `Resolved discussion: ${entry.title}`;
+  span.addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.open(entry.url, '_blank', 'noopener');
+  });
+  try {
+    range.surroundContents(span);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function applyDiscussionMarkers() {
+  const discussions = await fetchDiscussions();
+  discussions.forEach(markDiscussion);
 }
 
 const annotationPopover = document.getElementById('annotation-popover');
