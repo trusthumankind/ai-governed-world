@@ -3,6 +3,8 @@
   --reader-font-size: 18px;
   --ink: #1b1b1b;
   --paper: #faf8f3;
+  --paper-transparent: rgba(250, 248, 243, 0);
+  --page-fade-width: 6vw;
   --accent: #8a4b2a;
   --chrome: #2a2a28;
 }
@@ -125,6 +127,29 @@ mark.comment-mark:hover { background: #ecc784; }
 .page-arrow-right { right: 0.25rem; }
 .page-arrow:disabled { opacity: 0.2; cursor: default; }
 
+/* Masks text sliding past the edge during a page turn so it dissolves into the
+   page background before it reaches the arrows, instead of visibly passing
+   underneath them. Width matches .chapter's own horizontal padding, so at
+   rest (no transition in progress) the fade sits entirely in the already-empty
+   margin and is invisible - it only becomes noticeable while text is actually
+   moving through that band. */
+.page-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--page-fade-width);
+  pointer-events: none;
+  z-index: 9;
+}
+.page-fade-left {
+  left: 0;
+  background: linear-gradient(to right, var(--paper) 0%, var(--paper) 35%, var(--paper-transparent) 100%);
+}
+.page-fade-right {
+  right: 0;
+  background: linear-gradient(to left, var(--paper) 0%, var(--paper) 35%, var(--paper-transparent) 100%);
+}
+
 #footnote {
   text-align: center;
   font-size: 0.75rem;
@@ -231,5 +256,6 @@ mark.comment-mark:hover { background: #ecc784; }
 
 @media (max-width: 640px) {
   #toolbar { font-size: 0.75rem; gap: 0.6rem; }
-  #book-content { padding: 2rem 5vw; }
+  #book-content .chapter { padding: 2rem 5vw; }
+  :root { --page-fade-width: 5vw; }
 }
