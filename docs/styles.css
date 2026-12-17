@@ -1,5 +1,7 @@
 :root {
-  --reader-font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  /* Must match reader.js's DEFAULT_FONT_FAMILY / index.html's first <option> -
+     this is only the pre-JS/first-paint fallback. */
+  --reader-font-family: 'Literata', Georgia, 'Times New Roman', serif;
   --reader-font-size: 18px;
   --ink: #1b1b1b;
   --paper: #faf8f3;

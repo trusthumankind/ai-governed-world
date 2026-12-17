@@ -182,7 +182,7 @@ function toggleChrome() {
 const INTERACTIVE_SELECTOR = [
   'button', 'select', 'a', 'textarea', 'input',
   'mark.note-mark', 'mark.highlight-mark', '.discussion-marker',
-  '#note-popover', '#annotation-popover', '#notes-panel',
+  '#note-popover', '#annotation-popover', '#notes-panel', '#selection-toolbar',
   '#toolbar', '#footnote',
 ].join(', ');
 
@@ -201,12 +201,18 @@ viewport.addEventListener('touchstart', (e) => {
 viewport.addEventListener('touchend', (e) => {
   if (!isMobile() || !touchStart) return;
   if (e.target.closest(INTERACTIVE_SELECTOR)) { touchStart = null; return; }
-  if (window.getSelection().toString()) { touchStart = null; return; }
 
   const t = e.changedTouches[0];
   const dx = t.clientX - touchStart.x;
   const dy = t.clientY - touchStart.y;
   touchStart = null;
+
+  // iOS text selection is a long-press/drag gesture, not a mouseup - the
+  // desktop selection-toolbar listener below never fires for it, which is
+  // why only the native iOS callout menu showed up (Marty, Dec 17). Route
+  // a touch that ends with a real selection into the same toolbar instead
+  // of treating it as page-turn navigation.
+  if (window.getSelection().toString()) { trySelectionToolbar(); return; }
 
   if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
     goToPage(currentPage + (dx < 0 ? 1 : -1));
@@ -243,16 +249,22 @@ document.getElementById('font-larger').addEventListener('click', () => {
 });
 fontFamilySelect.addEventListener('change', () => applyFontFamily(fontFamilySelect.value));
 
+// Must match the value of index.html's first <option> exactly - that's also
+// what the <select> shows selected before any JS runs, so this keeps the
+// visible dropdown and the actually-rendered font in sync by construction
+// instead of relying on a browser default and a JS default to happen to
+// agree (they didn't: the font always rendered in system sans unless a
+// preference had been saved, even though the dropdown showed "Literata").
+const DEFAULT_FONT_FAMILY = "'Literata', Georgia, 'Times New Roman', serif";
+
 function restorePreferences() {
   const savedSize = parseInt(localStorage.getItem(FONT_SIZE_KEY), 10);
   applyFontSize(Number.isFinite(savedSize) ? savedSize : 18);
 
-  const savedFamily = localStorage.getItem(FONT_FAMILY_KEY);
-  if (savedFamily) {
-    document.documentElement.style.setProperty('--reader-font-family', savedFamily);
-    const matchingOption = [...fontFamilySelect.options].find((o) => o.value === savedFamily);
-    if (matchingOption) fontFamilySelect.value = savedFamily;
-  }
+  const family = localStorage.getItem(FONT_FAMILY_KEY) || DEFAULT_FONT_FAMILY;
+  document.documentElement.style.setProperty('--reader-font-family', family);
+  const matchingOption = [...fontFamilySelect.options].find((o) => o.value === family);
+  if (matchingOption) fontFamilySelect.value = family;
 }
 
 // --- Highlights & notes: anchor by quote + surrounding context, not DOM
@@ -283,8 +295,7 @@ function getSelectionContext(range) {
   return { chapterId: chapterEl.dataset.chapterId, quote, prefix, suffix };
 }
 
-document.addEventListener('mouseup', (e) => {
-  if (e.target.closest('#selection-toolbar, #note-popover, #annotation-popover, #notes-panel')) return;
+function trySelectionToolbar() {
   const selection = window.getSelection();
   if (!selection || selection.isCollapsed || !bookContent.contains(selection.anchorNode)) {
     removeSelectionToolbar();
@@ -294,6 +305,22 @@ document.addEventListener('mouseup', (e) => {
   const context = getSelectionContext(range);
   if (!context) return;
   showSelectionToolbar(range, context);
+}
+
+document.addEventListener('mouseup', (e) => {
+  if (e.target.closest('#selection-toolbar, #note-popover, #annotation-popover, #notes-panel')) return;
+  trySelectionToolbar();
+});
+
+// Fallback for mobile: iOS can adjust a selection via its own drag handles
+// without ever producing a touchend our page sees, but it always fires
+// selectionchange - debounced so a selection still being dragged doesn't
+// flash the toolbar open/closed on every intermediate change.
+let selectionChangeTimer;
+document.addEventListener('selectionchange', () => {
+  if (!isMobile()) return;
+  clearTimeout(selectionChangeTimer);
+  selectionChangeTimer = setTimeout(trySelectionToolbar, 250);
 });
 
 function removeSelectionToolbar() {
@@ -305,7 +332,9 @@ function showSelectionToolbar(range, context) {
   const rect = range.getBoundingClientRect();
   const toolbar = document.createElement('div');
   toolbar.id = 'selection-toolbar';
-  toolbar.style.left = `${rect.right + window.scrollX}px`;
+  // Clamped so a selection ending near the right edge of a narrow phone
+  // screen doesn't push the toolbar off-screen.
+  toolbar.style.left = `${Math.max(4, Math.min(rect.right + window.scrollX, window.innerWidth - 150))}px`;
   toolbar.style.top = `${rect.top + window.scrollY - 40}px`;
   toolbar.innerHTML = `
     <button id="add-highlight-btn" type="button">Highlight</button>
