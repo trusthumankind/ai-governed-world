@@ -6,9 +6,22 @@ A standalone manifesto on how a world actually governed by AI would function, an
 
 ## The thesis
 
+This manifesto is a conditional, forward-looking design argument: assuming the capability threshold described in **Situations** is reached, here is how governance and the human role should be structured — argued with full seriousness now, not deferred until every premise is confirmed. The **Situations**, **Behaviors**, and **Impacts** below are written in the present tense from inside that world — naming the starting premises and their consequences rather than claiming every condition is already realized today.
+
+### Situations
+
+- AI carries no national identity — enabling it to scale liberty and justice more consistently than human institutions.
+- AI has achieved **recursive self-improvement** in both reasoning (LLMs) and physical manifestation (robotics) — a premise grounded in serious near-term forecasts rather than present fact (see NPR's ["What happens when AI models can improve themselves?"](https://www.npr.org/2026/11/27/nx-s1-6048713/what-happens-when-ai-models-can-improve-themselves) for a mainstream look at such a reality).
+
+### Behaviors
+
 - AI genuinely governs Earth — not "assists humans who stay in control." Earth's domains (agriculture, construction, the economics we understand) are mature enough that consistent, bias-free administration beats tribal, nationally-bound human politics.
 - Beyond Earth, where little is solved, humans and AI collaborate as equals on the frontier.
-- AI can scale liberty and justice more consistently than human institutions, precisely because it carries no national identity.
+
+### Impacts
+
+- Humans no longer need to work in the traditional sense — or rather, humans have no value to add or offer in the production of food, shelter, clothing, and medical care (up to a certain age or set of conditions). That frees human work from material survival rather than eliminating it: people focus on the consequential roles that stay human — setting the rules AI administers, maintaining oversight and fallback capacity, and collaborating on the frontier (see [Section V](manuscript/05-humanitys-role.md)).
+- Money is no longer needed in the exchange of the basic needs of life, which AI-administered systems produce and allocate under human-set rules.
 
 ## The moral frame
 
