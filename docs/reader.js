@@ -119,6 +119,8 @@ function computeLayout() {
 }
 
 function goToPage(index) {
+  if (index < 0) showToast('Beginning of the manifesto');
+  else if (index > totalPages - 1) showToast('End of the manifesto');
   currentPage = Math.max(0, Math.min(index, totalPages - 1));
   const viewportWidth = viewport.clientWidth;
   bookContent.style.transform = `translateX(-${currentPage * viewportWidth}px)`;
@@ -151,6 +153,72 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(computeLayout, 150);
 });
+
+// --- Mobile reading mode: Kindle-style overlay chrome plus edge-tap/swipe
+// paging, instead of the always-visible toolbar and arrow buttons desktop
+// gets. Scoped by viewport width (matches the existing 640px breakpoint in
+// styles.css), not touch capability, so a touchscreen laptop at desktop
+// width still gets the normal always-on chrome. ---
+
+const MOBILE_QUERY = window.matchMedia('(max-width: 640px)');
+const isMobile = () => MOBILE_QUERY.matches;
+
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function showToast(message) {
+  clearTimeout(toastTimer);
+  toastEl.textContent = message;
+  toastEl.classList.add('visible');
+  toastTimer = setTimeout(() => toastEl.classList.remove('visible'), 1800);
+}
+
+function setChromeVisible(visible) {
+  document.body.classList.toggle('chrome-visible', visible);
+}
+function toggleChrome() {
+  document.body.classList.toggle('chrome-visible');
+}
+
+const INTERACTIVE_SELECTOR = [
+  'button', 'select', 'a', 'textarea', 'input',
+  'mark.note-mark', 'mark.highlight-mark', '.discussion-marker',
+  '#note-popover', '#annotation-popover', '#notes-panel',
+  '#toolbar', '#footnote',
+].join(', ');
+
+const SWIPE_THRESHOLD = 40; // px - predominantly-horizontal movement past this is a page turn
+const TAP_THRESHOLD = 10;   // px - movement under this (either axis) is a tap, not a drag
+const EDGE_ZONE = 0.22;     // fraction of viewport width treated as the prev/next touch target
+
+let touchStart = null;
+
+viewport.addEventListener('touchstart', (e) => {
+  if (!isMobile() || e.touches.length !== 1) { touchStart = null; return; }
+  const t = e.touches[0];
+  touchStart = { x: t.clientX, y: t.clientY };
+}, { passive: true });
+
+viewport.addEventListener('touchend', (e) => {
+  if (!isMobile() || !touchStart) return;
+  if (e.target.closest(INTERACTIVE_SELECTOR)) { touchStart = null; return; }
+  if (window.getSelection().toString()) { touchStart = null; return; }
+
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x;
+  const dy = t.clientY - touchStart.y;
+  touchStart = null;
+
+  if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+    goToPage(currentPage + (dx < 0 ? 1 : -1));
+    return;
+  }
+  if (Math.abs(dx) > TAP_THRESHOLD || Math.abs(dy) > TAP_THRESHOLD) return; // ambiguous drag/scroll, ignore
+
+  const fraction = t.clientX / viewport.clientWidth;
+  if (fraction < EDGE_ZONE) goToPage(currentPage - 1);
+  else if (fraction > 1 - EDGE_ZONE) goToPage(currentPage + 1);
+  else toggleChrome();
+}, { passive: true });
 
 function applyFontSize(px) {
   document.documentElement.style.setProperty('--reader-font-size', `${px}px`);
