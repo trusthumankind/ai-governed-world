@@ -4,7 +4,7 @@ A standalone manifesto on how a world actually governed by AI would function, an
 
 ## The thesis
 
-This manifesto describes an imagined future — written in the present tense *assuming* the **Situations** below have come true. They are the starting premises of the world we are designing for, not claims that every condition is already realized today.
+This manifesto is a conditional, forward-looking design argument: assuming the capability threshold described in **Situations** is reached, here is how governance and the human role should be structured — argued with full seriousness now, not deferred until every premise is confirmed. The **Situations**, **Behaviors**, and **Impacts** below are written in the present tense from inside that world — naming the starting premises and their consequences rather than claiming every condition is already realized today.
 
 ### Situations
 
@@ -18,8 +18,8 @@ This manifesto describes an imagined future — written in the present tense *as
 
 ### Impacts
 
-- Humans no longer need to work in the traditional sense — or rather, humans have no value to add or offer in the production of food, shelter, clothing, and medical care (up to a certain age or set of conditions).
-- Money is no longer needed in the exchange of the basic needs of life.
+- Humans no longer need to work in the traditional sense — or rather, humans have no value to add or offer in the production of food, shelter, clothing, and medical care (up to a certain age or set of conditions). That frees human work from material survival rather than eliminating it: people focus on the consequential roles that stay human — setting the rules AI administers, maintaining oversight and fallback capacity, and collaborating on the frontier (see [Section V](manuscript/05-humanitys-role.md)).
+- Money is no longer needed in the exchange of the basic needs of life, which AI-administered systems produce and allocate under human-set rules.
 
 ## The moral frame
 
