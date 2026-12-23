@@ -350,18 +350,32 @@ function removeSelectionToolbar() {
   document.getElementById('selection-toolbar')?.remove();
 }
 
+// Positions a floating panel (selection toolbar, note popover, annotation
+// popover) below the anchor rect, clamped on BOTH axes so it can never
+// push the page into scrolling - this reader has no vertical scroll by
+// design, and an unclamped panel does exactly that (Marty, Dec 23: a
+// note's "Filed on GitHub"/Delete/Close row landed below the viewport,
+// forcing a scroll to reach it). Call once the panel's real content is
+// already in place and it's not display:none, so the height measurement
+// is accurate - sliding the panel up to fit can overlap the anchor text,
+// which is the correct tradeoff here: per Marty's explicit instruction,
+// staying inside the viewport outranks keeping the highlighted passage
+// fully visible.
+function positionFloatingPanel(el, rect, maxWidth) {
+  el.style.left = `${Math.max(4, Math.min(rect.left + window.scrollX, window.innerWidth - maxWidth))}px`;
+  el.style.top = `${rect.bottom + window.scrollY + 8}px`; // provisional, just to get a real height below
+  const height = el.getBoundingClientRect().height;
+  const minTop = window.scrollY + 8;
+  const maxTop = window.scrollY + window.innerHeight - height - 8;
+  const preferredTop = rect.bottom + window.scrollY + 8;
+  el.style.top = `${Math.max(minTop, Math.min(preferredTop, maxTop))}px`;
+}
+
 function showSelectionToolbar(range, context) {
   removeSelectionToolbar();
   const rect = range.getBoundingClientRect();
   const toolbar = document.createElement('div');
   toolbar.id = 'selection-toolbar';
-  // Clamped so a selection near the right edge of a narrow phone screen
-  // doesn't push the toolbar off-screen. Positioned below the selection
-  // (matching the note/annotation popover convention) rather than above it -
-  // a taller box (now with a quote preview) is more likely to run off the
-  // top of the viewport if anchored upward from a selection near the top.
-  toolbar.style.left = `${Math.max(4, Math.min(rect.left + window.scrollX, window.innerWidth - 270))}px`;
-  toolbar.style.top = `${rect.bottom + window.scrollY + 8}px`;
   // Echoes exactly what's selected - on iOS the native blue selection
   // highlight can disappear once this callout takes over (Marty, Dec 23:
   // "nothing indicating what I'd actually selected"), so the toolbar can't
@@ -375,6 +389,7 @@ function showSelectionToolbar(range, context) {
     </div>
   `;
   document.body.appendChild(toolbar);
+  positionFloatingPanel(toolbar, rect, 270);
 
   document.getElementById('add-highlight-btn').addEventListener('click', () => {
     createAnnotation(context, 'highlight', '');
@@ -408,9 +423,8 @@ const noteInput = document.getElementById('note-input');
 
 function openNotePopover(rect) {
   noteInput.value = '';
-  notePopover.style.left = `${Math.min(rect.left + window.scrollX, window.innerWidth - 340)}px`;
-  notePopover.style.top = `${rect.bottom + window.scrollY + 8}px`;
   notePopover.classList.remove('hidden');
+  positionFloatingPanel(notePopover, rect, 340);
   noteInput.focus();
 }
 
@@ -603,9 +617,8 @@ bookContent.addEventListener('click', (e) => {
   }
 
   const rect = mark.getBoundingClientRect();
-  annotationPopover.style.left = `${Math.min(rect.left + window.scrollX, window.innerWidth - 340)}px`;
-  annotationPopover.style.top = `${rect.bottom + window.scrollY + 8}px`;
   annotationPopover.classList.remove('hidden');
+  positionFloatingPanel(annotationPopover, rect, 340);
 });
 
 document.getElementById('annotation-close').addEventListener('click', () => {
