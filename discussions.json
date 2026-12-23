@@ -1,5 +1,37 @@
 [
   {
+    "issueNumber": 23,
+    "chapterId": "01",
+    "quote": "and nobody promises next week",
+    "url": "https://github.com/trusthumankind/ai-governed-world/issues/23",
+    "title": "Reader note on I. The Moment: \"and nobody promises next week\"",
+    "state": "open"
+  },
+  {
+    "issueNumber": 22,
+    "chapterId": "01",
+    "quote": "legibility",
+    "url": "https://github.com/trusthumankind/ai-governed-world/issues/22",
+    "title": "Reader note on I. The Moment: \"legibility\"",
+    "state": "open"
+  },
+  {
+    "issueNumber": 21,
+    "chapterId": "01",
+    "quote": "A document arguing that AI should hold real governing authority over real domains, written by an AI, has no standing to ask for trust it has not earned, and no way to earn trust from a position no one can audit.",
+    "url": "https://github.com/trusthumankind/ai-governed-world/issues/21",
+    "title": "Reader note on I. The Moment: \"A document arguing that AI should hold real governing authority over real domain…\"",
+    "state": "open"
+  },
+  {
+    "issueNumber": 20,
+    "chapterId": "01",
+    "quote": "worth sitting with",
+    "url": "https://github.com/trusthumankind/ai-governed-world/issues/20",
+    "title": "Reader note on I. The Moment: \"worth sitting with\"",
+    "state": "open"
+  },
+  {
     "issueNumber": 16,
     "chapterId": "01",
     "quote": "it is worth naming precisely",
