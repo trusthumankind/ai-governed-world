@@ -212,18 +212,36 @@ mark.highlight-mark:hover { background: #b7d4ea; }
   position: absolute;
   z-index: 30;
   display: flex;
+  flex-direction: column;
   gap: 0.3rem;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-  border-radius: 4px;
-  overflow: hidden;
+  background: #fff;
+  border: 1px solid #d8d2c4;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  border-radius: 6px;
+  padding: 0.4rem;
+  width: min(260px, 80vw);
 }
+.selection-toolbar-quote {
+  font-size: 0.78rem;
+  font-style: italic;
+  color: #5a5a52;
+  padding: 0.1rem 0.3rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.selection-toolbar-buttons { display: flex; gap: 0.3rem; }
 #selection-toolbar button {
+  flex: 1;
   background: var(--accent);
   color: #fff;
   border: none;
   padding: 0.35rem 0.6rem;
   font-size: 0.8rem;
   cursor: pointer;
+  border-radius: 4px;
 }
 #selection-toolbar button:hover { background: #713c21; }
 #selection-toolbar #add-highlight-btn { background: #4a7795; }

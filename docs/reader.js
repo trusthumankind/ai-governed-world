@@ -332,13 +332,24 @@ function showSelectionToolbar(range, context) {
   const rect = range.getBoundingClientRect();
   const toolbar = document.createElement('div');
   toolbar.id = 'selection-toolbar';
-  // Clamped so a selection ending near the right edge of a narrow phone
-  // screen doesn't push the toolbar off-screen.
-  toolbar.style.left = `${Math.max(4, Math.min(rect.right + window.scrollX, window.innerWidth - 150))}px`;
-  toolbar.style.top = `${rect.top + window.scrollY - 40}px`;
+  // Clamped so a selection near the right edge of a narrow phone screen
+  // doesn't push the toolbar off-screen. Positioned below the selection
+  // (matching the note/annotation popover convention) rather than above it -
+  // a taller box (now with a quote preview) is more likely to run off the
+  // top of the viewport if anchored upward from a selection near the top.
+  toolbar.style.left = `${Math.max(4, Math.min(rect.left + window.scrollX, window.innerWidth - 270))}px`;
+  toolbar.style.top = `${rect.bottom + window.scrollY + 8}px`;
+  // Echoes exactly what's selected - on iOS the native blue selection
+  // highlight can disappear once this callout takes over (Marty, Dec 23:
+  // "nothing indicating what I'd actually selected"), so the toolbar can't
+  // rely on the browser's own selection rendering to show scope.
+  const quoteSnippet = context.quote.length > 100 ? `${context.quote.slice(0, 100)}…` : context.quote;
   toolbar.innerHTML = `
-    <button id="add-highlight-btn" type="button">Highlight</button>
-    <button id="add-note-btn" type="button">+ Note</button>
+    <div class="selection-toolbar-quote">"${escapeHtml(quoteSnippet)}"</div>
+    <div class="selection-toolbar-buttons">
+      <button id="add-highlight-btn" type="button">Highlight</button>
+      <button id="add-note-btn" type="button">+ Note</button>
+    </div>
   `;
   document.body.appendChild(toolbar);
 
