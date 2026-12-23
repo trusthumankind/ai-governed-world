@@ -202,6 +202,17 @@ viewport.addEventListener('touchend', (e) => {
   if (!isMobile() || !touchStart) return;
   if (e.target.closest(INTERACTIVE_SELECTOR)) { touchStart = null; return; }
 
+  // From here on, this touch is ours to interpret (nav, chrome toggle, or
+  // selection) - prevent the synthetic click the browser would otherwise
+  // dispatch afterward. Without this, a tap that turns the page gets
+  // re-hit-tested as a click against wherever the *new* page's content
+  // just landed, which can be a highlight/discussion mark that happened to
+  // end up under the same screen coordinates - opening its callout
+  // immediately and unexpectedly (Marty, Dec 23). The INTERACTIVE_SELECTOR
+  // bailout above must stay exempt from this: those elements still rely on
+  // the real click to fire for their own handlers to run.
+  e.preventDefault();
+
   const t = e.changedTouches[0];
   const dx = t.clientX - touchStart.x;
   const dy = t.clientY - touchStart.y;
@@ -224,7 +235,7 @@ viewport.addEventListener('touchend', (e) => {
   if (fraction < EDGE_ZONE) goToPage(currentPage - 1);
   else if (fraction > 1 - EDGE_ZONE) goToPage(currentPage + 1);
   else toggleChrome();
-}, { passive: true });
+}, { passive: false });
 
 // Pinch/double-tap zoom distorts the paginated column layout (Marty, Dec
 // 23) - the viewport meta tag's maximum-scale/user-scalable has been
