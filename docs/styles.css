@@ -19,6 +19,12 @@ html, body {
   background: var(--chrome);
   color: var(--ink);
   font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  /* Belt-and-suspenders against pinch/double-tap zoom distorting the
+     paginated layout (Marty, Dec 23) - the viewport meta tag's
+     maximum-scale/user-scalable has been ignored by iOS Safari since
+     iOS 10, so this CSS-level signal plus the gesturestart JS handler
+     below are the more reliable layers. */
+  touch-action: pan-x pan-y;
 }
 
 #toolbar {

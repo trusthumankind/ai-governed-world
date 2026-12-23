@@ -226,6 +226,18 @@ viewport.addEventListener('touchend', (e) => {
   else toggleChrome();
 }, { passive: true });
 
+// Pinch/double-tap zoom distorts the paginated column layout (Marty, Dec
+// 23) - the viewport meta tag's maximum-scale/user-scalable has been
+// ignored by iOS Safari since iOS 10, so it can't be relied on alone.
+// WebKit's proprietary gesture events are the standard partial workaround;
+// touchmove with 2+ touches is the portable fallback for engines that
+// don't fire them. Neither is guaranteed airtight against every pinch
+// variant (WebKit's own bug tracker documents edge cases), but together
+// they're the most reliable combination available without a native app.
+document.addEventListener('gesturestart', (e) => { if (isMobile()) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturechange', (e) => { if (isMobile()) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', (e) => { if (isMobile() && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
 function applyFontSize(px) {
   document.documentElement.style.setProperty('--reader-font-size', `${px}px`);
   fontSizeLabel.textContent = `${px}px`;
