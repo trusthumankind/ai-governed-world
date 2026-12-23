@@ -5,6 +5,10 @@ on:
     types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
   workflow_dispatch:
 
+concurrency:
+  group: sync-reader-discussions
+  cancel-in-progress: false
+
 permissions:
   contents: write
   issues: read
