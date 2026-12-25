@@ -131,19 +131,19 @@ mark.highlight-mark:hover { background: #b7d4ea; }
 /* Public discussion markers (synced from reader-discussion GitHub issues by
    a separate Action) - distinct from a reader's own mark.note-mark/
    highlight-mark above, since these are shared, read-only, and link out
-   rather than opening a local edit popover. */
+   rather than opening a local edit popover. Only ever applied to OPEN
+   discussions (reader.js's markDiscussion skips resolved ones entirely) -
+   once resolved, the passage returns to plain text, no lingering mark. */
 .discussion-marker {
   cursor: pointer;
   border-bottom: 2px dotted var(--accent);
 }
-.discussion-marker.discussion-resolved { border-bottom-color: #8a8578; }
 .discussion-marker::after {
   content: '💬';
   font-size: 0.7em;
   margin-left: 0.15em;
   vertical-align: super;
 }
-.discussion-marker.discussion-resolved::after { content: '✓'; }
 
 .page-arrow {
   position: absolute;

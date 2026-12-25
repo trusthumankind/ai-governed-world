@@ -566,12 +566,17 @@ async function fetchDiscussions() {
 }
 
 function markDiscussion(entry) {
+  // A resolved discussion returns the passage to normal formatting entirely
+  // (Marty, Dec 24) - the marker's job is flagging something that still
+  // needs attention, not a permanent scar on text that's already settled.
+  if (entry.state !== 'open') return false;
+
   const range = findQuoteRange(entry.chapterId, entry.quote, '');
   if (!range) return false;
 
   const span = document.createElement('span');
-  span.className = entry.state === 'open' ? 'discussion-marker discussion-open' : 'discussion-marker discussion-resolved';
-  span.title = entry.state === 'open' ? `Open discussion: ${entry.title}` : `Resolved discussion: ${entry.title}`;
+  span.className = 'discussion-marker discussion-open';
+  span.title = `Open discussion: ${entry.title}`;
   span.addEventListener('click', (e) => {
     e.stopPropagation();
     window.open(entry.url, '_blank', 'noopener');
