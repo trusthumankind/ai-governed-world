@@ -218,6 +218,21 @@ viewport.addEventListener('touchend', (e) => {
   const dy = t.clientY - touchStart.y;
   touchStart = null;
 
+  // A tap outside an open selection toolbar or annotation popover dismisses
+  // it instead of being read as navigation/chrome-toggle - standard popover
+  // convention (Marty, Dec 24: couldn't dismiss the callout without
+  // changing pages). Also clears any lingering selection: iOS doesn't
+  // reliably collapse one on a plain tap elsewhere, which would otherwise
+  // make the very next tap re-trigger the toolbar instead of navigating.
+  // #note-popover is deliberately excluded - it holds an unsaved draft, so
+  // it keeps requiring its own explicit Save/Cancel, same as on desktop.
+  if (document.getElementById('selection-toolbar') || !annotationPopover.classList.contains('hidden')) {
+    removeSelectionToolbar();
+    annotationPopover.classList.add('hidden');
+    window.getSelection()?.removeAllRanges();
+    return;
+  }
+
   // iOS text selection is a long-press/drag gesture, not a mouseup - the
   // desktop selection-toolbar listener below never fires for it, which is
   // why only the native iOS callout menu showed up (Marty, Dec 17). Route
@@ -332,6 +347,12 @@ function trySelectionToolbar() {
 
 document.addEventListener('mouseup', (e) => {
   if (e.target.closest('#selection-toolbar, #note-popover, #annotation-popover, #notes-panel')) return;
+  // Same outside-click-dismisses convention as the mobile touchend handler
+  // below - an open annotation popover (view-only) closes on a click
+  // elsewhere, same as the selection toolbar already does implicitly via
+  // trySelectionToolbar() finding an empty selection. #note-popover is
+  // still exempt (unsaved draft, needs an explicit Save/Cancel).
+  annotationPopover.classList.add('hidden');
   trySelectionToolbar();
 });
 
