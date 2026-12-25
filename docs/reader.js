@@ -78,10 +78,14 @@ async function buildBook() {
     return;
   }
   populateChapterSelect();
+  // Fetched once, used both to clean up resolved filed notes and to render
+  // the live discussion markers - was two separate fetches before.
+  const discussions = await fetchDiscussions();
+  removeResolvedFiledNotes(discussions);
   applyHighlightsForAllNotes();
   computeLayout();
   renderNotesPanel();
-  applyDiscussionMarkers();
+  applyDiscussionMarkers(discussions);
 }
 
 function populateChapterSelect() {
@@ -610,9 +614,39 @@ function markDiscussion(entry) {
   }
 }
 
-async function applyDiscussionMarkers() {
-  const discussions = await fetchDiscussions();
+function applyDiscussionMarkers(discussions) {
   discussions.forEach(markDiscussion);
+}
+
+// A note that was filed to GitHub and whose discussion has since been
+// resolved there has done its job - leaving it (and its highlight) behind
+// forever is the same permanent-scar problem the marker-removal fix solved
+// for the shared GitHub-side overlay, one layer deeper, for the reader's
+// own local annotation (Marty, Dec 25). Only ever touches a note that was
+// actually filed; an unfiled highlight/note is never auto-removed, since
+// there's nothing external to consider it "resolved" by.
+function normalizeQuote(q) {
+  return q.replace(/\s+/g, ' ').trim();
+}
+
+function removeResolvedFiledNotes(discussions) {
+  const resolvedKeys = new Set(
+    discussions
+      .filter((d) => d.state !== 'open')
+      .map((d) => `${d.chapterId}::${normalizeQuote(d.quote)}`)
+  );
+  if (resolvedKeys.size === 0) return;
+
+  const notes = loadNotes();
+  const remaining = notes.filter((n) => {
+    if (!n.githubIssueFiled) return true;
+    return !resolvedKeys.has(`${n.chapterId}::${normalizeQuote(n.quote)}`);
+  });
+  const removedCount = notes.length - remaining.length;
+  if (removedCount > 0) {
+    saveNotes(remaining);
+    showToast(removedCount === 1 ? 'Resolved note removed' : `${removedCount} resolved notes removed`);
+  }
 }
 
 const annotationPopover = document.getElementById('annotation-popover');
