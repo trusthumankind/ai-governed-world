@@ -1,0 +1,15 @@
+name: Label reader discussions
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    if: startsWith(github.event.issue.title, 'Reader note on') || contains(github.event.issue.body, 'Filed from the [reader]')
+    steps:
+      - name: Add the reader-discussion label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh issue edit "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --add-label "reader-discussion"
