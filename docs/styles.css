@@ -205,6 +205,20 @@ mark.highlight-mark:hover { background: #b7d4ea; }
   background: linear-gradient(to left, var(--paper) 0%, var(--paper) 35%, var(--paper-transparent) 100%);
 }
 
+/* Live in-progress text selection, mobile only (Marty, Dec 27: iOS wasn't
+   reliably showing its own native selection highlight once our custom
+   toolbar/overlay machinery was in the picture, so this app can't lean on
+   native rendering for this). Deliberately a different color/treatment
+   from both mark.highlight-mark and mark.note-mark below - this is a
+   transient in-progress indicator, not a saved annotation, and shouldn't
+   be mistaken for one. */
+.live-selection-highlight {
+  position: absolute;
+  background: rgba(138, 75, 42, 0.22);
+  pointer-events: none;
+  z-index: 8;
+}
+
 #footnote {
   text-align: center;
   font-size: 0.75rem;

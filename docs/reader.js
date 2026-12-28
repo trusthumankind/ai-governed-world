@@ -360,6 +360,35 @@ document.addEventListener('mouseup', (e) => {
   trySelectionToolbar();
 });
 
+// Live selection highlight, mobile only - paints over the active (not yet
+// committed) selection on every selectionchange tick, since iOS wasn't
+// reliably rendering its own native highlight once our custom toolbar
+// machinery got involved (Marty, Dec 27). Cheap (a handful of absolutely-
+// positioned divs), so unlike the toolbar below this one isn't debounced -
+// it should track the drag smoothly, not lag behind it.
+let selectionOverlayEls = [];
+function clearSelectionOverlay() {
+  selectionOverlayEls.forEach((el) => el.remove());
+  selectionOverlayEls = [];
+}
+function renderSelectionOverlay() {
+  clearSelectionOverlay();
+  if (!isMobile()) return;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !bookContent.contains(sel.anchorNode)) return;
+  const rects = sel.getRangeAt(0).getClientRects();
+  for (const r of rects) {
+    const el = document.createElement('div');
+    el.className = 'live-selection-highlight';
+    el.style.left = `${r.left + window.scrollX}px`;
+    el.style.top = `${r.top + window.scrollY}px`;
+    el.style.width = `${r.width}px`;
+    el.style.height = `${r.height}px`;
+    document.body.appendChild(el);
+    selectionOverlayEls.push(el);
+  }
+}
+
 // Fallback for mobile: iOS can adjust a selection via its own drag handles
 // without ever producing a touchend our page sees, but it always fires
 // selectionchange - debounced so a selection still being dragged doesn't
@@ -367,12 +396,14 @@ document.addEventListener('mouseup', (e) => {
 let selectionChangeTimer;
 document.addEventListener('selectionchange', () => {
   if (!isMobile()) return;
+  renderSelectionOverlay();
   clearTimeout(selectionChangeTimer);
   selectionChangeTimer = setTimeout(trySelectionToolbar, 250);
 });
 
 function removeSelectionToolbar() {
   document.getElementById('selection-toolbar')?.remove();
+  clearSelectionOverlay();
 }
 
 // Positions a floating panel (selection toolbar, note popover, annotation
