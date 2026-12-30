@@ -394,6 +394,18 @@ mark.highlight-mark:hover { background: #b7d4ea; }
      otherwise sit on top of text anyway (Marty's Dec 17 report), and
      conventional e-reader touch navigation doesn't need a visible target. */
   .page-arrow, .page-fade { display: none; }
+
+  /* The selection still has to be a real native one (reader.js builds the
+     toolbar/highlight off window.getSelection()), so this can't go further
+     than hiding iOS's own paint of it - the draggable round handles are
+     browser chrome tied to any active Selection and aren't stylable away
+     (Marty, Dec 30: native blue highlight + handles showing underneath/
+     alongside .live-selection-highlight and #selection-toolbar, duplicating
+     both). Transparent ::selection lets the custom tan overlay read as the
+     only highlight; touch-callout:none drops the system Copy/Look Up/Share
+     menu a long-press would otherwise also pop up next to our own toolbar. */
+  #book-content ::selection { background: transparent; }
+  #book-content { -webkit-touch-callout: none; }
 }
 
 #toast {
