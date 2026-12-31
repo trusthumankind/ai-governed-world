@@ -1,5 +1,13 @@
 [
   {
+    "issueNumber": 47,
+    "chapterId": "03",
+    "quote": "Marty's",
+    "url": "https://github.com/trusthumankind/ai-governed-world/issues/47",
+    "title": "Reader note on III. The Envisioned World: \"Marty's\"",
+    "state": "open"
+  },
+  {
     "issueNumber": 45,
     "chapterId": "03",
     "quote": "Revocation has to work without needing AI's own cooperation to take effect, or it was never really revocation",
